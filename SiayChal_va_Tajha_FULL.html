@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>سیاه‌چال‌ها و تاج‌ها</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+ direction:rtl;
+ background:#0b0b0b;
+ color:#eee;
+ font-family:sans-serif;
+ padding:16px;
+}
+h1{text-align:center}
+button{
+ width:100%;
+ padding:14px;
+ margin:6px 0;
+ font-size:16px;
+ background:#141414;
+ color:#fff;
+ border:1px solid #444;
+ border-radius:10px;
+}
+button:hover{background:#1f1f1f}
+#story{white-space:pre-line;margin-bottom:10px}
+.small{font-size:12px;color:#aaa}
+</style>
+</head>
+<body>
+<h1>سیاه‌چال‌ها و تاج‌ها</h1>
+<div id="story"></div>
+<div id="choices"></div>
+<div class="small" id="status"></div>
+
+<script>
+let save = JSON.parse(localStorage.getItem("SCT_SAVE")) || {
+ cls:null,chapter:0,alive:true,endings:[]
+};
+
+function autosave(){localStorage.setItem("SCT_SAVE",JSON.stringify(save));}
+
+function show(t,opts=[]){
+ document.getElementById("story").innerText=t;
+ let c=document.getElementById("choices");c.innerHTML="";
+ opts.forEach(o=>{
+  let b=document.createElement("button");
+  b.innerText=o.t;b.onclick=o.a;c.appendChild(b);
+ });
+ document.getElementById("status").innerText =
+  save.cls?`کلاس: ${save.cls} | فصل: ${save.chapter}`:"";
+ autosave();
+}
+
+function menu(){
+ if(save.cls){
+  show("تو قبلاً این جهان را زیسته‌ای.",[
+   {t:"ادامه",a:()=>goChapter(save.chapter||1)},
+   {t:"شروع دوباره با همین کلاس",a:()=>{save.chapter=0;goChapter(1);}},
+   {t:"شروع با کلاس دیگر",a:()=>{save={cls:null,chapter:0,alive:true,endings:save.endings};chooseClass();}}
+  ]);
+ } else chooseClass();
+}
+
+function chooseClass(){
+ show("چه کسی هستی؟",[
+  {t:"🧙‍♂️ جادوگر",a:()=>{save.cls="جادوگر";goChapter(1);}},
+  {t:"🏹 الف تیرانداز",a:()=>{save.cls="الف";goChapter(1);}},
+  {t:"⚔️ شاه انسان‌ها",a:()=>{save.cls="شاه";goChapter(1);}}
+ ]);
+}
+
+function death(reason){
+ save.alive=false;save.endings.push(reason);
+ show("تو مُردی.
+
+"+reason,[{t:"بازگشت",a:()=>menu()}]);
+}
+
+function goChapter(n){
+ save.chapter=n;save.alive=true;
+ if(n==1)ch1();
+ if(n==2)ch2();
+ if(n==3)ch3();
+ if(n==4)ch4();
+ if(n==5)ch5();
+}
+
+function ch1(){
+ show("فصل اول – بیداری
+
+ناقوس به صدا درمی‌آید.",[
+  {t:"به شهر برو",a:()=>ch1_city()},
+  {t:"به جنگل برو",a:()=>ch1_forest()},
+  {t:"به ناقوس نزدیک شو",a:()=>death("ناقوس برای مردگان بود.")}
+ ]);
+}
+function ch1_city(){
+ show("شهر پر از ترس است.",[
+  {t:"دروغ بگو",a:()=>death("دروغت جانت را گرفت.")},
+  {t:"حقیقت را بگو",a:()=>goChapter(2)}
+ ]);
+}
+function ch1_forest(){
+ show("جنگل تو را می‌آزماید.",[
+  {t:"فرار کن",a:()=>death("گریختی و شکار شدی.")},
+  {t:"بایست",a:()=>goChapter(2)}
+ ]);
+}
+
+function ch2(){
+ show("فصل دوم – اتحادهای شکسته
+
+جنگ نزدیک است.",[
+  {t:"پیمان ببند",a:()=>goChapter(3)},
+  {t:"خیانت کن",a:()=>death("خیانت همیشه زود جواب می‌دهد.")}
+ ]);
+}
+
+function ch3(){
+ show("فصل سوم – سیاه‌چال
+
+حقیقت تاریک نمایان می‌شود.",[
+  {t:"حقیقت را بپذیر",a:()=>goChapter(4)},
+  {t:"چشم ببند",a:()=>death("نادانی بهای سنگینی داشت.")}
+ ]);
+}
+
+function ch4(){
+ show("فصل چهارم – جنگ تاج‌ها
+
+تصمیم تو سرنوشت‌ساز است.",[
+  {t:"حکومت کن",a:()=>goChapter(5)},
+  {t:"همه‌چیز را بسوزان",a:()=>death("جهان همراهت سوخت.")}
+ ]);
+}
+
+function ch5(){
+ save.endings.push("پایان");
+ show("فصل پنجم – سرنوشت
+
+داستان به پایان رسید.
+اما جهان تو را فراموش نخواهد کرد.",[
+  {t:"بازی دوباره",a:()=>menu()}
+ ]);
+}
+
+menu();
+</script>
+</body>
+</html>
